@@ -1,0 +1,87 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { assetLoanSchema, formatDate, getErrorMessage } from '../schemas';
+import { fetchAPI, getApiErrorMessage } from '../api';
+
+describe('schemas helpers', () => {
+  it('validates a valid asset loan payload', () => {
+    const result = assetLoanSchema.safeParse({
+      asset_id: 1,
+      loan_date: '2026-12-08',
+      expected_return_date: '2026-12-10',
+      notes: 'Untuk rapat',
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('rejects return date earlier than loan date and invalid asset_id', () => {
+    const result = assetLoanSchema.safeParse({
+      asset_id: 0,
+      loan_date: '2026-12-10',
+      expected_return_date: '2026-12-08',
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const paths = result.error.issues.map((issue) => issue.path.join('.'));
+      expect(paths).toContain('asset_id');
+      expect(paths).toContain('expected_return_date');
+    }
+  });
+
+  it('formats dates and extracts error messages safely', () => {
+    expect(formatDate()).toBe('-');
+    expect(formatDate('not-a-date')).toBe('not-a-date');
+    expect(formatDate('2026-12-08T00:00:00Z')).toContain('2026');
+    expect(getErrorMessage(new Error('Gagal'))).toBe('Gagal');
+    expect(getErrorMessage('unknown')).toBe('Terjadi kesalahan pada request.');
+  });
+});
+
+describe('api helpers', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('formats validation errors from Laravel error envelope', () => {
+    const message = getApiErrorMessage(
+      {
+        message: 'Validation failed',
+        errors: {
+          stock: ['Stok tidak boleh negatif.'],
+        },
+      },
+      'Fallback'
+    );
+
+    expect(message).toBe('stock: Stok tidak boleh negatif.');
+    expect(getApiErrorMessage({}, 'Fallback')).toBe('Fallback');
+  });
+
+  it('returns parsed payload on 200 and throws formatted error on 422', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        new Response(JSON.stringify({ success: true, data: [{ id: 1 }] }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+      )
+    );
+
+    const data = await fetchAPI<{ id: number }[]>('/v1/atks');
+    expect(data).toEqual([{ id: 1 }]);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ message: 'Data tidak valid', errors: { qty: ['Minimal 1'] } }),
+          { status: 422, headers: { 'Content-Type': 'application/json' } }
+        )
+      )
+    );
+
+    await expect(fetchAPI('/v1/atk-requests', { method: 'POST' })).rejects.toThrow('qty: Minimal 1');
+  });
+});
