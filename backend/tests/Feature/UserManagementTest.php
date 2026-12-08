@@ -14,7 +14,7 @@ class UserManagementTest extends TestCase
 
     public function test_admin_can_create_update_and_delete_a_user(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
@@ -46,7 +46,7 @@ class UserManagementTest extends TestCase
 
     public function test_employee_cannot_manage_users(): void
     {
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee@example.com',
             'password' => bcrypt('password'),
@@ -59,7 +59,7 @@ class UserManagementTest extends TestCase
 
     public function test_deleting_a_user_revokes_their_existing_sanctum_token(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
@@ -67,7 +67,7 @@ class UserManagementTest extends TestCase
         ]);
         $adminToken = $admin->createToken('admin')->plainTextToken;
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee@example.com',
             'password' => bcrypt('password'),
@@ -94,5 +94,24 @@ class UserManagementTest extends TestCase
         $this->withToken($userToken)
             ->getJson('/api/v1/user')
             ->assertUnauthorized();
+    }
+
+    public function test_role_cannot_be_mass_assigned_on_user_model(): void
+    {
+        $this->assertNotContains('role', (new User())->getFillable());
+
+        $user = User::create([
+            'name' => 'Mass Assign Attacker',
+            'email' => 'attacker@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+        ]);
+
+        $user->refresh();
+        $this->assertSame('employee', $user->role);
+
+        $user->update(['role' => 'admin']);
+        $user->refresh();
+        $this->assertSame('employee', $user->role);
     }
 }

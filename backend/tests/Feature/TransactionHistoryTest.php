@@ -19,13 +19,13 @@ class TransactionHistoryTest extends TestCase
 
     public function test_admin_can_view_combined_transaction_history(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
             'role' => 'admin',
         ]);
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Budi',
             'email' => 'budi@example.com',
             'password' => bcrypt('password'),
@@ -80,7 +80,7 @@ class TransactionHistoryTest extends TestCase
 
     public function test_employee_cannot_view_transaction_history(): void
     {
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee@example.com',
             'password' => bcrypt('password'),

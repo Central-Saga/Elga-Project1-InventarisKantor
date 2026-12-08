@@ -14,7 +14,7 @@ class AtkManagementTest extends TestCase
 
     public function test_admin_can_update_and_delete_atk_stock(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
@@ -43,7 +43,7 @@ class AtkManagementTest extends TestCase
 
     public function test_employee_cannot_update_or_delete_atk_stock(): void
     {
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee@example.com',
             'password' => bcrypt('password'),
@@ -81,7 +81,7 @@ class AtkManagementTest extends TestCase
         $this->getJson("/api/v1/atks/{$atk->id}")
             ->assertUnauthorized();
 
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee Show',
             'email' => 'employee.show@example.com',
             'password' => bcrypt('password'),
