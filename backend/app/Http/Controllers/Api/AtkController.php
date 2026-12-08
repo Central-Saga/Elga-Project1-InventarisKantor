@@ -46,6 +46,17 @@ class AtkController extends Controller
         ], 201);
     }
 
+    public function show(int $id)
+    {
+        $atk = $this->atks->find($id);
+        Gate::authorize('view', $atk);
+
+        return response()->json([
+            'success' => true,
+            'data' => new AtkResource($atk),
+        ]);
+    }
+
     public function addStock(Request $request, int $id)
     {
         Gate::authorize('update', $this->atks->find($id));

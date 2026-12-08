@@ -84,6 +84,9 @@ Revoke bearer token aktif pengguna.
 | `GET` | `/api/v1/categories` | Authenticated | Kategori aset & ATK |
 | `GET` | `/api/v1/atks` | Authenticated | List persediaan ATK |
 | `POST` | `/api/v1/atks` | Admin | Tambah item ATK |
+| `GET` | `/api/v1/atks/{id}` | Authenticated | Detail item ATK |
+| `PUT` | `/api/v1/atks/{id}` | Admin | Update item ATK |
+| `DELETE`| `/api/v1/atks/{id}` | Admin | Hapus item ATK |
 | `POST` | `/api/v1/atks/{id}/add-stock` | Admin | Tambah stok item ATK |
 | `GET` | `/api/v1/loans` | Authenticated | Riwayat peminjaman |
 | `POST` | `/api/v1/loans` | Authenticated | Pengajuan peminjaman aset |

@@ -20,6 +20,11 @@ class AtkService
         return $this->atks->paginate($perPage);
     }
 
+    public function find(int $id): Atk
+    {
+        return $this->atks->find($id);
+    }
+
     public function create(array $attributes): Atk
     {
         $attributes['item_code'] = $this->codes->nextAtkCode();

@@ -66,4 +66,39 @@ class AtkManagementTest extends TestCase
         $this->deleteJson("/api/v1/atks/{$atk->id}")
             ->assertForbidden();
     }
+
+    public function test_show_atk_returns_200_404_and_401_appropriately(): void
+    {
+        $atk = Atk::create([
+            'item_code' => 'ATK-TEST-003',
+            'name' => 'Spidol Papan Tulis',
+            'stock' => 15,
+            'unit' => 'Pcs',
+            'min_stock' => 3,
+        ]);
+
+        // Unauthenticated -> 401
+        $this->getJson("/api/v1/atks/{$atk->id}")
+            ->assertUnauthorized();
+
+        $employee = User::create([
+            'name' => 'Employee Show',
+            'email' => 'employee.show@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'employee',
+        ]);
+        Sanctum::actingAs($employee);
+
+        // Existing ATK -> 200 with envelope
+        $this->getJson("/api/v1/atks/{$atk->id}")
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.id', $atk->id)
+            ->assertJsonPath('data.item_code', 'ATK-TEST-003')
+            ->assertJsonPath('data.name', 'Spidol Papan Tulis');
+
+        // Missing ATK -> 404
+        $this->getJson('/api/v1/atks/999999')
+            ->assertNotFound();
+    }
 }
