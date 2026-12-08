@@ -6,6 +6,7 @@ use App\Models\Atk;
 use App\Repositories\Contracts\AtkRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AtkService
 {
@@ -27,6 +28,7 @@ class AtkService
 
     public function create(array $attributes): Atk
     {
+        $this->assertNonNegativeStock($attributes);
         $attributes['item_code'] = $this->codes->nextAtkCode();
 
         $atk = $this->atks->create($attributes);
@@ -37,6 +39,8 @@ class AtkService
 
     public function update(int $id, array $attributes): Atk
     {
+        $this->assertNonNegativeStock($attributes);
+
         return DB::transaction(function () use ($id, $attributes): Atk {
             $atk = $this->atks->findForUpdate($id);
             $atk->fill($attributes);
@@ -58,5 +62,20 @@ class AtkService
             'name' => $atk->name,
             'item_code' => $atk->item_code,
         ]);
+    }
+
+    private function assertNonNegativeStock(array $attributes): void
+    {
+        if (array_key_exists('stock', $attributes) && (int) $attributes['stock'] < 0) {
+            throw ValidationException::withMessages([
+                'stock' => ['Stok ATK tidak boleh bernilai negatif.'],
+            ]);
+        }
+
+        if (array_key_exists('min_stock', $attributes) && $attributes['min_stock'] !== null && (int) $attributes['min_stock'] < 0) {
+            throw ValidationException::withMessages([
+                'min_stock' => ['Stok minimum ATK tidak boleh bernilai negatif.'],
+            ]);
+        }
     }
 }

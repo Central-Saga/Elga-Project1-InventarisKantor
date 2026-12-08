@@ -25,6 +25,12 @@ class AtkRequestService
 
     public function create(array $attributes, User $user): AtkRequest
     {
+        if ((int) ($attributes['quantity'] ?? 0) <= 0) {
+            throw ValidationException::withMessages([
+                'quantity' => ['Jumlah permintaan harus minimal 1.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($attributes, $user): AtkRequest {
             $atk = $this->atks->findForUpdate($attributes['atk_id']);
             if ($atk->stock < $attributes['quantity']) {

@@ -8,6 +8,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class AssetService
 {
@@ -29,6 +30,7 @@ class AssetService
 
     public function create(array $attributes, ?UploadedFile $photo = null): Asset
     {
+        $this->assertNonNegativeStock($attributes);
         $attributes['asset_code'] = $this->codes->nextAssetCode();
         if ($photo) {
             $attributes['photo_path'] = $photo->store('assets', 'public');
@@ -42,6 +44,8 @@ class AssetService
 
     public function update(int $id, array $attributes, ?UploadedFile $photo = null): Asset
     {
+        $this->assertNonNegativeStock($attributes);
+
         return DB::transaction(function () use ($id, $attributes, $photo): Asset {
             $asset = $this->assets->findForUpdate($id);
             if ($photo) {
@@ -74,5 +78,14 @@ class AssetService
             'name' => $asset->name,
             'asset_code' => $asset->asset_code,
         ]);
+    }
+
+    private function assertNonNegativeStock(array $attributes): void
+    {
+        if (array_key_exists('stock', $attributes) && (int) $attributes['stock'] < 0) {
+            throw ValidationException::withMessages([
+                'stock' => ['Stok aset tidak boleh bernilai negatif.'],
+            ]);
+        }
     }
 }

@@ -9,6 +9,7 @@ use App\Repositories\Contracts\AtkRepositoryInterface;
 use App\Repositories\Contracts\AtkTransactionRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class AtkStockService
 {
@@ -24,6 +25,12 @@ class AtkStockService
 
     public function addStock(int $atkId, int $amount): Atk
     {
+        if ($amount <= 0) {
+            throw ValidationException::withMessages([
+                'additional_stock' => ['Jumlah penambahan stok harus minimal 1.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($atkId, $amount): Atk {
             $atk = $this->atks->findForUpdate($atkId);
             $this->atks->adjustStock($atk, $amount);
@@ -34,6 +41,12 @@ class AtkStockService
 
     public function recordTransaction(array $attributes): AtkTransaction
     {
+        if ((int) ($attributes['qty'] ?? 0) <= 0) {
+            throw ValidationException::withMessages([
+                'qty' => ['Jumlah transaksi harus minimal 1.'],
+            ]);
+        }
+
         return DB::transaction(function () use ($attributes): AtkTransaction {
             $atk = $this->atks->findForUpdate($attributes['atk_id']);
             $quantity = $attributes['qty'];
