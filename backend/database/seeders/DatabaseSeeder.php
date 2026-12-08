@@ -26,23 +26,21 @@ class DatabaseSeeder extends Seeder
             $demoPassword = env('DEMO_PASSWORD', 'password');
         }
 
-        User::updateOrCreate(
-            ['email' => 'budi@example.com'],
-            [
-                'name' => 'Budi Santoso',
-                'password' => Hash::make($demoPassword),
-                'role' => 'employee',
-            ],
-        );
+        $budi = User::firstOrNew(['email' => 'budi@example.com']);
+        $budi->fill([
+            'name' => 'Budi Santoso',
+            'password' => Hash::make($demoPassword),
+        ]);
+        $budi->role = 'employee';
+        $budi->save();
 
-        User::updateOrCreate(
-            ['email' => 'admin@example.com'],
-            [
-                'name' => 'Admin Inventaris',
-                'password' => Hash::make($demoPassword),
-                'role' => 'admin',
-            ],
-        );
+        $admin = User::firstOrNew(['email' => 'admin@example.com']);
+        $admin->fill([
+            'name' => 'Admin Inventaris',
+            'password' => Hash::make($demoPassword),
+        ]);
+        $admin->role = 'admin';
+        $admin->save();
 
         $this->call([
             InventorySeeder::class,

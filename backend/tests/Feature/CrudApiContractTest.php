@@ -15,7 +15,7 @@ class CrudApiContractTest extends TestCase
 
     public function test_atk_mutations_return_consistent_validation_and_forbidden_responses(): void
     {
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee-contract@example.com',
             'password' => 'password',
@@ -27,7 +27,7 @@ class CrudApiContractTest extends TestCase
             ->assertJsonPath('success', false)
             ->assertJsonStructure(['success', 'message']);
 
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin-contract@example.com',
             'password' => 'password',
@@ -51,7 +51,7 @@ class CrudApiContractTest extends TestCase
 
     public function test_asset_mutations_use_policy_and_resource_response(): void
     {
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee-assets@example.com',
             'password' => 'password',
@@ -67,7 +67,7 @@ class CrudApiContractTest extends TestCase
         ])->assertForbidden()
             ->assertJsonPath('success', false);
 
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin-assets@example.com',
             'password' => 'password',
@@ -95,7 +95,7 @@ class CrudApiContractTest extends TestCase
 
     public function test_user_mutations_use_policy_separate_requests_and_resources(): void
     {
-        $employee = User::create([
+        $employee = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee-users@example.com',
             'password' => 'password',
@@ -106,7 +106,7 @@ class CrudApiContractTest extends TestCase
         $this->postJson('/api/v1/users', [])->assertForbidden()
             ->assertJsonPath('success', false);
 
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin-users@example.com',
             'password' => 'password',

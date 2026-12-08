@@ -20,7 +20,7 @@ class AssetLoanTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::create([
+        $this->user = User::forceCreate([
             'name'     => 'Test User',
             'email'    => 'test@example.com',
             'password' => bcrypt('password'),
@@ -75,7 +75,7 @@ class AssetLoanTest extends TestCase
 
     public function test_user_can_request_and_admin_can_confirm_asset_return(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
@@ -119,7 +119,7 @@ class AssetLoanTest extends TestCase
 
     public function test_admin_cannot_confirm_return_before_user_request(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin User',
             'email' => 'admin-return@example.com',
             'password' => bcrypt('password'),
@@ -148,7 +148,7 @@ class AssetLoanTest extends TestCase
 
     public function test_admin_owned_loan_can_be_confirmed_directly(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin Borrower',
             'email' => 'admin-borrower@example.com',
             'password' => bcrypt('password'),

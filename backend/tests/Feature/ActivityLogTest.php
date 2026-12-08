@@ -16,7 +16,7 @@ class ActivityLogTest extends TestCase
 
     public function test_deleting_an_asset_leaves_an_audit_record(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin-audit@example.com',
             'password' => 'password',
@@ -46,7 +46,7 @@ class ActivityLogTest extends TestCase
 
     public function test_updating_user_role_leaves_an_audit_record(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin-audit-role@example.com',
             'password' => 'password',
@@ -54,7 +54,7 @@ class ActivityLogTest extends TestCase
         ]);
         Sanctum::actingAs($admin);
 
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => 'Employee',
             'email' => 'employee-audit-role@example.com',
             'password' => 'password',

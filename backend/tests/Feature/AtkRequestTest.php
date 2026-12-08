@@ -18,7 +18,7 @@ class AtkRequestTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->user = User::create([
+        $this->user = User::forceCreate([
             'name'     => 'Test User',
             'email'    => 'test@example.com',
             'password' => bcrypt('password'),
@@ -59,7 +59,7 @@ class AtkRequestTest extends TestCase
 
     public function test_admin_can_update_atk_request_status(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
             'password' => bcrypt('password'),
@@ -106,7 +106,7 @@ class AtkRequestTest extends TestCase
 
     public function test_admin_can_create_atk_with_automatic_code(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin ATK',
             'email' => 'admin-atk@example.com',
             'password' => bcrypt('password'),

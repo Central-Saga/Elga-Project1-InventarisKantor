@@ -28,8 +28,13 @@ class UserController extends Controller
     public function store(StoreUserRequest $request)
     {
         $validated = $request->validated();
-        $validated['role'] = $this->normalizeRole($validated['role']);
-        $user = User::create($validated);
+        $role = $this->normalizeRole($validated['role']);
+        unset($validated['role']);
+
+        $user = new User($validated);
+        $user->role = $role;
+        $user->save();
+
         $this->activityLog->record('user.created', User::class, $user->id, [
             'name' => $user->name,
             'email' => $user->email,
@@ -46,17 +51,21 @@ class UserController extends Controller
     public function update(UpdateUserRequest $request, User $user)
     {
         $validated = $request->validated();
-        $validated['role'] = $this->normalizeRole($validated['role']);
+        $role = $this->normalizeRole($validated['role']);
+        unset($validated['role']);
 
         if (empty($validated['password'])) {
             unset($validated['password']);
         }
 
         $original = $user->getOriginal();
-        $user->update($validated);
+        $user->fill($validated);
+        $user->role = $role;
+        $user->save();
+
         $this->activityLog->record('user.updated', User::class, $user->id, [
             'before' => $original,
-            'after' => $validated,
+            'after' => array_merge($validated, ['role' => $role]),
         ]);
 
         return response()->json([
