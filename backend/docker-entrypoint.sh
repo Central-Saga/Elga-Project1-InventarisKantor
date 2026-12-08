@@ -20,6 +20,14 @@ else
     fi
 fi
 
+# Tolak startup produksi jika DB_PASSWORD kosong atau masih memakai nilai contoh
+if [ "${APP_ENV:-}" = "production" ]; then
+    if [ -z "${DB_PASSWORD:-}" ] || [ "${DB_PASSWORD}" = "secretpassword" ]; then
+        echo "ERROR: DB_PASSWORD tidak boleh kosong atau memakai nilai contoh di production! Generate dengan: openssl rand -base64 24" >&2
+        exit 1
+    fi
+fi
+
 # Tunggu koneksi database PostgreSQL siap sebelum migrasi (resilient terhadap podman-compose)
 echo "Menunggu koneksi database PostgreSQL ($DB_HOST:$DB_PORT)..."
 php -r '
@@ -27,7 +35,7 @@ $host = getenv("DB_HOST") ?: "db";
 $port = getenv("DB_PORT") ?: "5432";
 $dbname = getenv("DB_DATABASE") ?: "inventaris_db";
 $user = getenv("DB_USERNAME") ?: "central_user";
-$pass = getenv("DB_PASSWORD") ?: "secretpassword";
+$pass = getenv("DB_PASSWORD") ?: "";
 $dsn = "pgsql:host=$host;port=$port;dbname=$dbname";
 $maxTries = 30;
 while ($maxTries > 0) {

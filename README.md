@@ -163,7 +163,7 @@ Simpan gambar tambahan di `docs/screenshots/` dan tautkan secara relatif dari RE
 ## Catatan keamanan
 
 - Jangan commit `.env`, `.env.local`, token, password, connection string asli, atau private key.
-- Jangan gunakan password contoh pada aplikasi publik.
+- Jangan gunakan password contoh pada aplikasi publik; buat kredensial kuat untuk `.env` dengan `openssl rand -base64 24` (entrypoint dan `compose.prod.yaml` akan menolak startup di `production` jika `DB_PASSWORD` kosong atau memakai nilai contoh).
 - Terapkan otorisasi per role di backend, bukan hanya menyembunyikan menu frontend.
 - Pakai database terpisah untuk test dan development.
 - Review perubahan dan test sebelum merge Pull Request.
