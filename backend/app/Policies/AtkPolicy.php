@@ -12,6 +12,11 @@ class AtkPolicy
         return true;
     }
 
+    public function view(User $user, Atk $atk): bool
+    {
+        return true;
+    }
+
     public function create(User $user): bool
     {
         return $user->role === 'admin';
