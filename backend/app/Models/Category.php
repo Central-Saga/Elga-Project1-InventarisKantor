@@ -15,6 +15,16 @@ class Category extends Model
         'type',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'type' => 'string',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
+            'deleted_at' => 'datetime',
+        ];
+    }
+
     public function assets()
     {
         return $this->hasMany(Asset::class);
