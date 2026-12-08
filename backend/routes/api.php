@@ -9,7 +9,6 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\TransactionHistoryController;
 use App\Http\Controllers\Api\UserController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Route Public (Tanpa Login)
@@ -24,12 +23,7 @@ Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:60,1'])->group(functi
     Route::get('/transaction-history', [TransactionHistoryController::class, 'index']);
 
     // Mengambil data user yang sedang login secara dinamis
-    Route::get('/user', function (Request $request) {
-        return response()->json([
-            'success' => true,
-            'data' => $request->user(),
-        ]);
-    });
+    Route::get('/user', [AuthController::class, 'me']);
 
     Route::apiResource('assets', AssetController::class);
     Route::get('categories', [CategoryController::class, 'index']);
