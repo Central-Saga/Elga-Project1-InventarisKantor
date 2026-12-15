@@ -23,7 +23,7 @@ class StoreAssetRequest extends FormRequest
             'status' => ['sometimes', 'in:available,borrowed,disposed'],
             'stock' => ['sometimes', 'integer', 'min:0'],
             'purchase_date' => ['nullable', 'date'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }
 }

@@ -28,7 +28,7 @@ class UpdateAssetRequest extends FormRequest
             'status' => ['required', 'in:available,borrowed,disposed'],
             'stock' => ['required', 'integer', 'min:0'],
             'purchase_date' => ['nullable', 'date'],
-            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
         ];
     }
 }
