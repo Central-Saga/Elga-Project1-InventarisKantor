@@ -1,6 +1,7 @@
 'use client';
 
 import { fetchAPI, fetchAPIResponse, getApiErrorMessage } from '@/lib/api';
+import { assetLoanSchema } from '@/lib/schemas';
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -67,6 +68,19 @@ export default function LoansPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const parsed = assetLoanSchema.safeParse({
+      asset_id: Number(formData.asset_id),
+      loan_date: formData.loan_date,
+      expected_return_date: formData.expected_return_date,
+      notes: formData.notes || undefined,
+    });
+
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0]?.message || 'Data peminjaman tidak valid.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -77,11 +91,8 @@ export default function LoansPage() {
           'Accept': 'application/json',
         },
         body: JSON.stringify({
-          asset_id: Number(formData.asset_id),
+          ...parsed.data,
           borrower_name: formData.borrower_name,
-          loan_date: formData.loan_date,
-          expected_return_date: formData.expected_return_date,
-          notes: formData.notes,
         }),
       });
 
