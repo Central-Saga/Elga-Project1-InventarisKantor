@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AddAtkStockRequest;
 use App\Http\Requests\StoreAtkRequest;
 use App\Http\Requests\UpdateAtkRequest;
 use App\Http\Resources\AtkResource;
@@ -57,11 +58,9 @@ class AtkController extends Controller
         ]);
     }
 
-    public function addStock(Request $request, int $id)
+    public function addStock(AddAtkStockRequest $request, int $id)
     {
-        Gate::authorize('update', $this->atks->find($id));
-        $validated = $request->validate(['additional_stock' => 'required|integer|min:1']);
-        $atk = $this->stock->addStock($id, $validated['additional_stock']);
+        $atk = $this->stock->addStock($id, $request->validated('additional_stock'));
 
         return response()->json([
             'success' => true,
