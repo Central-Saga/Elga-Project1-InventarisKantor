@@ -56,9 +56,11 @@ exit(1);
 # Generate package discovery yang sesuai dengan vendor terinstall (--no-dev)
 php artisan package:discover --ansi
 
-# Jalankan migrasi tabel database
-echo "Menjalankan migrasi database..."
-php artisan migrate --force
+# Jalankan migrasi secara aman untuk multi-replika (--isolated) jika RUN_MIGRATIONS=true
+if [ "${RUN_MIGRATIONS:-true}" = "true" ]; then
+    echo "Menjalankan migrasi database (--isolated)..."
+    php artisan migrate --force --isolated
+fi
 
 # Jalankan seeder jika RUN_SEED diset true
 if [ "${RUN_SEED:-false}" = "true" ]; then
