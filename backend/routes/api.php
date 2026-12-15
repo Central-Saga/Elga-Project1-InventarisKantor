@@ -7,12 +7,14 @@ use App\Http\Controllers\Api\AtkRequestController;
 use App\Http\Controllers\Api\AtkTransactionController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\TransactionHistoryController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Route Public (Tanpa Login)
 Route::prefix('v1')->group(function () {
+    Route::get('/health', HealthController::class);
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
