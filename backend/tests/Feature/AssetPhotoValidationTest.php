@@ -50,11 +50,17 @@ class AssetPhotoValidationTest extends TestCase
             'valid.png',
             base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==')
         );
-        $this->post('/api/v1/assets', [
+        $created = $this->post('/api/v1/assets', [
             'name' => 'Laptop Valid',
             'category_id' => $category->id,
             'condition' => 'good',
             'photo' => $validPng,
         ], ['Accept' => 'application/json'])->assertCreated();
+
+        $signedUrl = $created->json('data.signed_photo_url');
+        $assetId = $created->json('data.id');
+        $this->assertNotEmpty($signedUrl);
+        $this->get($signedUrl)->assertOk();
+        $this->get("/api/v1/assets/{$assetId}/photo")->assertForbidden();
     }
 }

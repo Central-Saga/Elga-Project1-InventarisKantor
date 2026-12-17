@@ -19,6 +19,19 @@ export interface AssetSummary {
   status: 'available' | 'borrowed' | 'disposed' | string;
 }
 
+export const ALLOWED_UPLOAD_MIME_TYPES = ['image/jpeg', 'image/png'] as const;
+export const MAX_UPLOAD_SIZE_BYTES = 2 * 1024 * 1024;
+
+export function validateUploadFile(file: { type: string; size: number }): string | null {
+  if (!ALLOWED_UPLOAD_MIME_TYPES.includes(file.type as (typeof ALLOWED_UPLOAD_MIME_TYPES)[number])) {
+    return 'Format file harus JPG atau PNG.';
+  }
+  if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+    return 'Ukuran file maksimal 2MB.';
+  }
+  return null;
+}
+
 export function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : 'Terjadi kesalahan pada request.';
 }

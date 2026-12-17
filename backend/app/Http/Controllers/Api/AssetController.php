@@ -10,6 +10,7 @@ use App\Models\Asset;
 use App\Services\AssetService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class AssetController extends Controller
 {
@@ -49,6 +50,14 @@ class AssetController extends Controller
             'success' => true,
             'data' => new AssetResource($this->assets->find($id)),
         ]);
+    }
+
+    public function photo(int $id)
+    {
+        $asset = $this->assets->find($id);
+        abort_if(! $asset->photo_path || ! Storage::disk('public')->exists($asset->photo_path), 404);
+
+        return response()->file(Storage::disk('public')->path($asset->photo_path));
     }
 
     public function update(UpdateAssetRequest $request, int $id)
