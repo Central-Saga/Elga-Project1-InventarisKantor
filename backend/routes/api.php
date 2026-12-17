@@ -15,6 +15,9 @@ use Illuminate\Support\Facades\Route;
 // Route Public (Tanpa Login)
 Route::prefix('v1')->group(function () {
     Route::get('/health', HealthController::class);
+    Route::get('/assets/{id}/photo', [AssetController::class, 'photo'])
+        ->name('assets.photo')
+        ->middleware('signed');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 

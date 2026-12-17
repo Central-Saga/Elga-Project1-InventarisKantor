@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { assetLoanSchema, formatDate, getErrorMessage } from '../schemas';
+import { assetLoanSchema, formatDate, getErrorMessage, validateUploadFile } from '../schemas';
 import { fetchAPI, getApiErrorMessage } from '../api';
 
 describe('schemas helpers', () => {
@@ -35,6 +35,12 @@ describe('schemas helpers', () => {
     expect(formatDate('2026-12-08T00:00:00Z')).toContain('2026');
     expect(getErrorMessage(new Error('Gagal'))).toBe('Gagal');
     expect(getErrorMessage('unknown')).toBe('Terjadi kesalahan pada request.');
+  });
+
+  it('validates upload file mime type and 2MB size limit', () => {
+    expect(validateUploadFile({ type: 'image/png', size: 1024 })).toBeNull();
+    expect(validateUploadFile({ type: 'application/pdf', size: 1024 })).toBe('Format file harus JPG atau PNG.');
+    expect(validateUploadFile({ type: 'image/jpeg', size: 3 * 1024 * 1024 })).toBe('Ukuran file maksimal 2MB.');
   });
 });
 
