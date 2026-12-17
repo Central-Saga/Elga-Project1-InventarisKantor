@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\TransactionHistoryController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Middleware\EnsureIdempotency;
 use Illuminate\Support\Facades\Route;
 
 // Route Public (Tanpa Login)
@@ -22,7 +23,7 @@ Route::prefix('v1')->group(function () {
 });
 
 // Route Aplikasi (Wajib Login dengan Sanctum Bearer Token)
-Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+Route::prefix('v1')->middleware(['auth:sanctum', 'throttle:60,1', EnsureIdempotency::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::apiResource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
     Route::get('/transaction-history', [TransactionHistoryController::class, 'index']);

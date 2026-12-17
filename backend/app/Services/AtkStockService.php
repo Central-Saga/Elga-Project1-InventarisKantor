@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\AtkTransactionData;
 use App\Exceptions\InsufficientAtkStockException;
 use App\Models\Atk;
 use App\Models\AtkTransaction;
@@ -39,13 +40,15 @@ class AtkStockService
         });
     }
 
-    public function recordTransaction(array $attributes): AtkTransaction
+    public function recordTransaction(AtkTransactionData $data): AtkTransaction
     {
-        if ((int) ($attributes['qty'] ?? 0) <= 0) {
+        if ($data->qty <= 0) {
             throw ValidationException::withMessages([
                 'qty' => ['Jumlah transaksi harus minimal 1.'],
             ]);
         }
+
+        $attributes = $data->toArray();
 
         return DB::transaction(function () use ($attributes): AtkTransaction {
             $atk = $this->atks->findForUpdate($attributes['atk_id']);

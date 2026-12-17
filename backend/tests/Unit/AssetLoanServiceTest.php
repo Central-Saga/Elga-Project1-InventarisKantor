@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\DTOs\AssetLoanData;
 use App\Models\ActivityLog;
 use App\Models\Asset;
 use App\Models\AssetLoan;
@@ -48,10 +49,10 @@ class AssetLoanServiceTest extends TestCase
         $activityLog = Mockery::mock(ActivityLogService::class);
         $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog);
 
-        $result = (new AssetLoanService($assets, $loans, $activityLog))->create([
+        $result = (new AssetLoanService($assets, $loans, $activityLog))->create(AssetLoanData::fromArray([
             'asset_id' => 3,
             'loan_date' => '2026-10-26',
-        ], $user);
+        ]), $user);
 
         $this->assertSame($createdLoan, $result);
         $this->assertSame(0, $asset->stock);

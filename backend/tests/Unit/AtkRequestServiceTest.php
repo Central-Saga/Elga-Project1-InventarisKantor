@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\DTOs\AtkRequestData;
 use App\Models\ActivityLog;
 use App\Models\Atk;
 use App\Models\AtkRequest;
@@ -47,10 +48,10 @@ class AtkRequestServiceTest extends TestCase
         $activityLog = Mockery::mock(ActivityLogService::class);
         $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog);
 
-        $result = (new AtkRequestService($atks, $requests, $activityLog))->create([
+        $result = (new AtkRequestService($atks, $requests, $activityLog))->create(AtkRequestData::fromArray([
             'atk_id' => 4,
             'quantity' => 3,
-        ], $user);
+        ]), $user);
 
         $this->assertSame($createdRequest, $result);
         $this->assertSame(7, $atk->stock);
@@ -75,7 +76,7 @@ class AtkRequestServiceTest extends TestCase
 
         try {
             (new AtkRequestService($atks, $requests, $activityLog))->create(
-                ['atk_id' => 4, 'quantity' => 3],
+                AtkRequestData::fromArray(['atk_id' => 4, 'quantity' => 3]),
                 new User(['name' => 'Staff']),
             );
             $this->fail('Expected an insufficient stock validation exception.');

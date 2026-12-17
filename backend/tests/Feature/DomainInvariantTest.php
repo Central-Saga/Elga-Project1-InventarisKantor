@@ -2,6 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\DTOs\AssetData;
+use App\DTOs\AtkData;
+use App\DTOs\AtkRequestData;
+use App\DTOs\AtkTransactionData;
 use App\Models\Atk;
 use App\Models\Category;
 use App\Models\User;
@@ -84,23 +88,23 @@ class DomainInvariantTest extends TestCase
         ]);
 
         try {
-            app(AssetService::class)->create([
+            app(AssetService::class)->create(AssetData::fromArray([
                 'name' => 'Meja',
                 'category_id' => $category->id,
                 'condition' => 'good',
                 'stock' => -1,
-            ]);
+            ]));
             $this->fail('Expected ValidationException for negative asset stock');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('stock', $e->errors());
         }
 
         try {
-            app(AtkService::class)->create([
+            app(AtkService::class)->create(AtkData::fromArray([
                 'name' => 'Penghapus',
                 'stock' => -1,
                 'unit' => 'Pcs',
-            ]);
+            ]));
             $this->fail('Expected ValidationException for negative atk stock');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('stock', $e->errors());
@@ -114,22 +118,22 @@ class DomainInvariantTest extends TestCase
         }
 
         try {
-            app(AtkStockService::class)->recordTransaction([
+            app(AtkStockService::class)->recordTransaction(AtkTransactionData::fromArray([
                 'atk_id' => $atk->id,
                 'type' => 'in',
                 'qty' => 0,
                 'recipient_or_supplier' => 'Vendor',
-            ]);
+            ]));
             $this->fail('Expected ValidationException for non-positive transaction qty');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('qty', $e->errors());
         }
 
         try {
-            app(AtkRequestService::class)->create([
+            app(AtkRequestService::class)->create(AtkRequestData::fromArray([
                 'atk_id' => $atk->id,
                 'quantity' => -1,
-            ], $user);
+            ]), $user);
             $this->fail('Expected ValidationException for negative atk request quantity');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('quantity', $e->errors());

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\AssetLoanData;
 use App\Models\AssetLoan;
 use App\Models\User;
 use App\Repositories\Contracts\AssetLoanRepositoryInterface;
@@ -28,8 +29,9 @@ class AssetLoanService
         return $this->loans->find($id);
     }
 
-    public function create(array $attributes, User $user): AssetLoan
+    public function create(AssetLoanData $data, User $user): AssetLoan
     {
+        $attributes = $data->toArray();
         $loan = DB::transaction(function () use ($attributes, $user): AssetLoan {
             $asset = $this->assets->findForUpdate($attributes['asset_id']);
             if ($asset->status !== 'available' || $asset->stock < 1) {

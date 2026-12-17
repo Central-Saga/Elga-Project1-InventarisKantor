@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\DTOs\AtkRequestData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAtkRequestRequest;
 use App\Http\Requests\UpdateAtkRequestStatusRequest;
@@ -33,7 +34,7 @@ class AtkRequestController extends Controller
 
     public function store(StoreAtkRequestRequest $request)
     {
-        $atkRequest = $this->requests->create($request->validated(), $request->user());
+        $atkRequest = $this->requests->create(AtkRequestData::fromArray($request->validated()), $request->user());
 
         return response()->json([
             'success' => true,

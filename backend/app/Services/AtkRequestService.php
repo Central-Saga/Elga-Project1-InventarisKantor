@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\AtkRequestData;
 use App\Models\AtkRequest;
 use App\Models\User;
 use App\Repositories\Contracts\AtkRepositoryInterface;
@@ -23,13 +24,15 @@ class AtkRequestService
         return $this->requests->paginateForUser($userId, $perPage);
     }
 
-    public function create(array $attributes, User $user): AtkRequest
+    public function create(AtkRequestData $data, User $user): AtkRequest
     {
-        if ((int) ($attributes['quantity'] ?? 0) <= 0) {
+        if ($data->quantity <= 0) {
             throw ValidationException::withMessages([
                 'quantity' => ['Jumlah permintaan harus minimal 1.'],
             ]);
         }
+
+        $attributes = $data->toArray();
 
         return DB::transaction(function () use ($attributes, $user): AtkRequest {
             $atk = $this->atks->findForUpdate($attributes['atk_id']);

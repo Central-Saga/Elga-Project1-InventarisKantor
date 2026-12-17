@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\DTOs\AtkTransactionData;
 use App\Exceptions\InsufficientAtkStockException;
 use App\Models\Atk;
 use App\Models\AtkTransaction;
@@ -36,11 +37,11 @@ class AtkStockServiceTest extends TestCase
             'type' => 'out',
         ])->andReturn($transaction);
 
-        $result = (new AtkStockService($atks, $transactions))->recordTransaction([
+        $result = (new AtkStockService($atks, $transactions))->recordTransaction(AtkTransactionData::fromArray([
             'atk_id' => 2,
             'qty' => 3,
             'type' => 'out',
-        ]);
+        ]));
 
         $this->assertSame($transaction, $result);
         $this->assertSame(5, $atk->stock);
@@ -61,11 +62,11 @@ class AtkStockServiceTest extends TestCase
         $transactions->shouldNotReceive('create');
 
         try {
-            (new AtkStockService($atks, $transactions))->recordTransaction([
+            (new AtkStockService($atks, $transactions))->recordTransaction(AtkTransactionData::fromArray([
                 'atk_id' => 2,
                 'qty' => 3,
                 'type' => 'out',
-            ]);
+            ]));
             $this->fail('Expected an insufficient stock exception.');
         } catch (InsufficientAtkStockException $exception) {
             $this->assertSame('Stok tidak mencukupi! Stok saat ini: 2', $exception->getMessage());

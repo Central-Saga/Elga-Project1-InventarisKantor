@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\DTOs\AssetData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAssetRequest;
 use App\Http\Requests\UpdateAssetRequest;
@@ -35,7 +36,7 @@ class AssetController extends Controller
     public function store(StoreAssetRequest $request)
     {
         Gate::authorize('create', Asset::class);
-        $asset = $this->assets->create($request->safe()->except('photo'), $request->file('photo'));
+        $asset = $this->assets->create(AssetData::fromArray($request->safe()->except('photo')), $request->file('photo'));
 
         return response()->json([
             'success' => true,
@@ -63,7 +64,7 @@ class AssetController extends Controller
     public function update(UpdateAssetRequest $request, int $id)
     {
         Gate::authorize('update', $this->assets->find($id));
-        $asset = $this->assets->update($id, $request->safe()->except('photo'), $request->file('photo'));
+        $asset = $this->assets->update($id, AssetData::fromArray($request->safe()->except('photo')), $request->file('photo'));
 
         return response()->json([
             'success' => true,

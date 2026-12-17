@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\DTOs\AssetLoanData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReturnAssetLoanRequest;
 use App\Http\Requests\StoreAssetLoanRequest;
@@ -32,7 +33,7 @@ class AssetLoanController extends Controller
 
     public function store(StoreAssetLoanRequest $request)
     {
-        $loan = $this->loans->create($request->validated(), $request->user());
+        $loan = $this->loans->create(AssetLoanData::fromArray($request->validated()), $request->user());
 
         return response()->json([
             'success' => true,
