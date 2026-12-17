@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\AtkData;
 use App\Models\Atk;
 use App\Repositories\Contracts\AtkRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -26,9 +27,10 @@ class AtkService
         return $this->atks->find($id);
     }
 
-    public function create(array $attributes): Atk
+    public function create(AtkData $data): Atk
     {
-        $this->assertNonNegativeStock($attributes);
+        $this->assertNonNegativeStock($data);
+        $attributes = $data->toArray();
         $attributes['item_code'] = $this->codes->nextAtkCode();
 
         $atk = $this->atks->create($attributes);
@@ -37,9 +39,10 @@ class AtkService
         return $atk;
     }
 
-    public function update(int $id, array $attributes): Atk
+    public function update(int $id, AtkData $data): Atk
     {
-        $this->assertNonNegativeStock($attributes);
+        $this->assertNonNegativeStock($data);
+        $attributes = $data->toArray();
 
         return DB::transaction(function () use ($id, $attributes): Atk {
             $atk = $this->atks->findForUpdate($id);
@@ -64,15 +67,15 @@ class AtkService
         ]);
     }
 
-    private function assertNonNegativeStock(array $attributes): void
+    private function assertNonNegativeStock(AtkData $data): void
     {
-        if (array_key_exists('stock', $attributes) && (int) $attributes['stock'] < 0) {
+        if ($data->stock < 0) {
             throw ValidationException::withMessages([
                 'stock' => ['Stok ATK tidak boleh bernilai negatif.'],
             ]);
         }
 
-        if (array_key_exists('min_stock', $attributes) && $attributes['min_stock'] !== null && (int) $attributes['min_stock'] < 0) {
+        if ($data->minStock !== null && $data->minStock < 0) {
             throw ValidationException::withMessages([
                 'min_stock' => ['Stok minimum ATK tidak boleh bernilai negatif.'],
             ]);

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\DTOs\AtkData;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AddAtkStockRequest;
 use App\Http\Requests\StoreAtkRequest;
@@ -43,7 +44,7 @@ class AtkController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'ATK baru berhasil ditambahkan.',
-            'data' => new AtkResource($this->atks->create($request->validated())),
+            'data' => new AtkResource($this->atks->create(AtkData::fromArray($request->validated()))),
         ], 201);
     }
 
@@ -72,7 +73,7 @@ class AtkController extends Controller
     public function update(UpdateAtkRequest $request, int $id)
     {
         Gate::authorize('update', Atk::findOrFail($id));
-        $atk = $this->atks->update($id, $request->validated());
+        $atk = $this->atks->update($id, AtkData::fromArray($request->validated()));
 
         return response()->json([
             'success' => true,

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\DTOs\AssetData;
 use App\Models\Asset;
 use App\Repositories\Contracts\AssetRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -28,9 +29,10 @@ class AssetService
         return $this->assets->find($id);
     }
 
-    public function create(array $attributes, ?UploadedFile $photo = null): Asset
+    public function create(AssetData $data, ?UploadedFile $photo = null): Asset
     {
-        $this->assertNonNegativeStock($attributes);
+        $attributes = $data->toArray();
+        $this->assertNonNegativeStock($data);
         $attributes['asset_code'] = $this->codes->nextAssetCode();
         if ($photo) {
             $attributes['photo_path'] = $photo->store('assets', 'public');
@@ -42,9 +44,10 @@ class AssetService
         return $this->assets->loadCategory($asset);
     }
 
-    public function update(int $id, array $attributes, ?UploadedFile $photo = null): Asset
+    public function update(int $id, AssetData $data, ?UploadedFile $photo = null): Asset
     {
-        $this->assertNonNegativeStock($attributes);
+        $attributes = $data->toArray();
+        $this->assertNonNegativeStock($data);
 
         return DB::transaction(function () use ($id, $attributes, $photo): Asset {
             $asset = $this->assets->findForUpdate($id);
@@ -80,9 +83,9 @@ class AssetService
         ]);
     }
 
-    private function assertNonNegativeStock(array $attributes): void
+    private function assertNonNegativeStock(AssetData $data): void
     {
-        if (array_key_exists('stock', $attributes) && (int) $attributes['stock'] < 0) {
+        if ($data->stock !== null && $data->stock < 0) {
             throw ValidationException::withMessages([
                 'stock' => ['Stok aset tidak boleh bernilai negatif.'],
             ]);

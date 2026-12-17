@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\DTOs\AtkTransactionData;
 use App\Exceptions\InsufficientAtkStockException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAtkTransactionRequest;
@@ -30,7 +31,7 @@ class AtkTransactionController extends Controller
     public function store(StoreAtkTransactionRequest $request)
     {
         try {
-            $transaction = $this->stock->recordTransaction($request->validated());
+            $transaction = $this->stock->recordTransaction(AtkTransactionData::fromArray($request->validated()));
         } catch (InsufficientAtkStockException $exception) {
             return response()->json([
                 'success' => false,
