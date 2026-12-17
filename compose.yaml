@@ -72,6 +72,60 @@ services:
     networks:
       - inventaris-net
 
+  worker:
+    build:
+      context: ./backend
+    container_name: inventaris-worker
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    environment:
+      APP_NAME: Inventaris
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: "${APP_DEBUG:-true}"
+      APP_KEY: ${APP_KEY:-base64:c29tZXNlY3JldGtleWZvcmxvY2FsZGV2ZWxvcG1lbnQxMjM=}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-inventaris_db}
+      DB_USERNAME: ${DB_USERNAME:-central_user}
+      DB_PASSWORD: ${DB_PASSWORD:-secretpassword}
+      QUEUE_CONNECTION: database
+      RUN_MIGRATIONS: "false"
+      RUN_SEED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - inventaris-net
+
+  scheduler:
+    build:
+      context: ./backend
+    container_name: inventaris-scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      APP_NAME: Inventaris
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: "${APP_DEBUG:-true}"
+      APP_KEY: ${APP_KEY:-base64:c29tZXNlY3JldGtleWZvcmxvY2FsZGV2ZWxvcG1lbnQxMjM=}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-inventaris_db}
+      DB_USERNAME: ${DB_USERNAME:-central_user}
+      DB_PASSWORD: ${DB_PASSWORD:-secretpassword}
+      QUEUE_CONNECTION: database
+      RUN_MIGRATIONS: "false"
+      RUN_SEED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - inventaris-net
+
   frontend:
     build:
       context: ./frontend
