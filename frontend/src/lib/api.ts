@@ -56,6 +56,29 @@ export function getApiErrorMessage(payload: unknown, fallback: string): string {
   );
 }
 
+const getResponseCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+export function invalidateApiCache(prefix?: string): void {
+  if (!prefix) {
+    getResponseCache.clear();
+    return;
+  }
+  const normalized = prefix.replace(/^\/+/, '');
+  for (const key of getResponseCache.keys()) {
+    if (key.startsWith(normalized)) {
+      getResponseCache.delete(key);
+    }
+  }
+}
+
+export function createAbortableRequest(): { signal: AbortSignal; abort: () => void } {
+  const controller = new AbortController();
+  return {
+    signal: controller.signal,
+    abort: () => controller.abort(),
+  };
+}
+
 export async function fetchAPIResponse(
   endpoint: string,
   options?: RequestInit
@@ -74,7 +97,13 @@ export async function fetchAPIResponse(
     if (token) headers.set('Authorization', `Bearer ${token}`);
   }
 
+  const method = (options?.method ?? 'GET').toUpperCase();
+  if (method !== 'GET') {
+    invalidateApiCache();
+  }
+
   const response = await fetch(`${API_BASE_URL}/${cleanEndpoint}`, {
+    cache: method === 'GET' ? 'no-store' : options?.cache,
     ...options,
     headers,
   });
@@ -93,8 +122,18 @@ export async function fetchAPIResponse(
 
 export async function fetchAPI<T>(
   endpoint: string,
-  options?: RequestInit
+  options?: RequestInit & { useCache?: boolean; ttlMs?: number }
 ): Promise<T> {
+  const cleanEndpoint = endpoint.replace(/^\/+/, '');
+  const method = (options?.method ?? 'GET').toUpperCase();
+
+  if (method === 'GET' && options?.useCache) {
+    const cached = getResponseCache.get(cleanEndpoint);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+  }
+
   const response = await fetchAPIResponse(endpoint, options);
   const responseText = await response.text();
   let json: unknown = null;
@@ -121,5 +160,12 @@ export async function fetchAPI<T>(
     );
   }
 
-  return (payload.data !== undefined ? payload.data : json) as T;
+  const result = (payload.data !== undefined ? payload.data : json) as T;
+  if (method === 'GET' && options?.useCache) {
+    getResponseCache.set(cleanEndpoint, {
+      data: result,
+      expiresAt: Date.now() + (options.ttlMs ?? 30_000),
+    });
+  }
+  return result;
 }
