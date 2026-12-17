@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assetLoanSchema, formatDate, getErrorMessage, validateUploadFile } from '../schemas';
-import { ApiError, fetchAPI, getApiErrorMessage, getFieldErrors } from '../api';
+import { ApiError, createAbortableRequest, fetchAPI, getApiErrorMessage, getFieldErrors, invalidateApiCache } from '../api';
 
 describe('schemas helpers', () => {
   it('validates a valid asset loan payload', () => {
@@ -96,5 +96,34 @@ describe('api helpers', () => {
       expect((err as Error).message).toContain('qty: Minimal 1');
       expect(getFieldErrors(err)).toEqual({ qty: 'Minimal 1' });
     }
+  });
+
+  it('invalidates cached GET responses after a mutation and supports aborting in-flight requests', async () => {
+    invalidateApiCache();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{ id: 1, name: 'Lama' }] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: { id: 2 } }), { status: 201 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ data: [{ id: 1, name: 'Lama' }, { id: 2, name: 'Baru' }] }), { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = await fetchAPI<{ id: number; name: string }[]>('/v1/categories', { useCache: true });
+    expect(first).toHaveLength(1);
+
+    // Cached hit does not call fetch again
+    const cached = await fetchAPI<{ id: number; name: string }[]>('/v1/categories', { useCache: true });
+    expect(cached).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // Mutation invalidates cache
+    await fetchAPI('/v1/assets', { method: 'POST', body: JSON.stringify({ name: 'Baru' }) });
+    const afterMutation = await fetchAPI<{ id: number; name: string }[]>('/v1/categories', { useCache: true });
+    expect(afterMutation).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    const { signal, abort } = createAbortableRequest();
+    expect(signal.aborted).toBe(false);
+    abort();
+    expect(signal.aborted).toBe(true);
   });
 });
