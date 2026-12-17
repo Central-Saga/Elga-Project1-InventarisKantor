@@ -70,6 +70,60 @@ services:
     networks:
       - inventaris-net
 
+  worker:
+    build:
+      context: ./backend
+    container_name: inventaris-worker-prod
+    restart: unless-stopped
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    environment:
+      APP_NAME: Inventaris
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?APP_KEY wajib diatur}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:?DB_DATABASE wajib diatur}
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME wajib diatur}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diatur}
+      QUEUE_CONNECTION: database
+      RUN_MIGRATIONS: "false"
+      RUN_SEED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - inventaris-net
+
+  scheduler:
+    build:
+      context: ./backend
+    container_name: inventaris-scheduler-prod
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    environment:
+      APP_NAME: Inventaris
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?APP_KEY wajib diatur}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:?DB_DATABASE wajib diatur}
+      DB_USERNAME: ${DB_USERNAME:?DB_USERNAME wajib diatur}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD wajib diatur}
+      QUEUE_CONNECTION: database
+      RUN_MIGRATIONS: "false"
+      RUN_SEED: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - inventaris-net
+
   frontend:
     build:
       context: ./frontend
