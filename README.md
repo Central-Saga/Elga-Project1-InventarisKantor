@@ -63,6 +63,17 @@ inventaris-kantor-dan-atk/
 
 ## Menjalankan lokal
 
+### Langkah dari nol hingga login (≤ 15 menit)
+
+1. **Clone & salin konfigurasi environment:**
+   ```bash
+   git clone https://github.com/Central-Saga/Elga-Project1-InventarisKantor.git
+   cd Elga-Project1-InventarisKantor
+   cp .env.example .env
+   ```
+2. **Isi `DB_PASSWORD` pada `.env`** (misalnya `openssl rand -base64 24`).
+3. **Jalankan seluruh stack (Opsi A Podman atau Opsi B Docker)** lalu verifikasi health endpoint & buka `http://localhost:3000/login`.
+
 ### Opsi A: Menggunakan Podman Compose (Rekomendasi)
 
 Dari root direktori project:
@@ -90,7 +101,25 @@ docker compose ps
 docker compose logs -f api frontend
 ```
 
-Compose membangun dan menjalankan PostgreSQL, Laravel API, serta Next.js. API secara otomatis menunggu PostgreSQL siap menerima koneksi, memastikan `APP_KEY` lokal tersedia, lalu menjalankan migrasi dan seeder demo sebelum melayani request. Buka **http://localhost:3000/login**; API tersedia di **http://localhost:8000**.
+### Opsi C: Menjalankan Manual Tanpa Container (PHP & Node.js)
+
+```bash
+# Backend
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve --port=8000
+
+# Frontend (terminal terpisah)
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+Compose membangun dan menjalankan PostgreSQL, Redis, Laravel API, worker, scheduler, serta Next.js. API secara otomatis menunggu PostgreSQL siap menerima koneksi, memastikan `APP_KEY` lokal tersedia, lalu menjalankan migrasi (`--isolated`) dan seeder demo sebelum melayani request. Buka **http://localhost:3000/login**; API tersedia di **http://localhost:8000** (`GET /api/v1/health`).
 
 Untuk menghentikan container tanpa menghapus data PostgreSQL:
 
