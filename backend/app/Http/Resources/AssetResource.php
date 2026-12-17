@@ -20,7 +20,7 @@ class AssetResource extends JsonResource
             'stock' => $this->stock,
             'purchase_date' => $this->purchase_date?->toIso8601String(), // Format ISO untuk tanggal
             'photo_url' => $this->photo_path ? asset('storage/'.$this->photo_path) : null,
-            
+
             // Format relasi kategori sesuai standar *issue*
             'category' => $this->whenLoaded('category', fn () => [
                 'id' => $this->category->id,

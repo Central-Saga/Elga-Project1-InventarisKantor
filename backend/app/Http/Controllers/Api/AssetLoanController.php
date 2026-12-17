@@ -6,9 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReturnAssetLoanRequest;
 use App\Http\Requests\StoreAssetLoanRequest;
 use App\Http\Requests\UpdateLoanStatusRequest;
-use App\Http\Resources\AssetLoanResource;
 use App\Services\AssetLoanService;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class AssetLoanController extends Controller

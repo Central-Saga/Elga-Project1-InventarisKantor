@@ -90,7 +90,7 @@ class CrudApiContractTest extends TestCase
             ->assertJsonPath('success', false);
 
         $id = $created->json('data.id');
-        $this->putJson("/api/v1/assets/{$id}", [] )->assertUnprocessable();
+        $this->putJson("/api/v1/assets/{$id}", [])->assertUnprocessable();
     }
 
     public function test_user_mutations_use_policy_separate_requests_and_resources(): void

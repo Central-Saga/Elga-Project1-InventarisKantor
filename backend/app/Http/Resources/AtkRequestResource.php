@@ -24,4 +24,3 @@ class AtkRequestResource extends JsonResource
         ];
     }
 }
-

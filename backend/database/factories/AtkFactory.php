@@ -27,7 +27,7 @@ class AtkFactory extends Factory
         $selected = fake()->randomElement($atks);
 
         return [
-            'item_code' => 'ATK-' . fake()->unique()->numerify('#####'),
+            'item_code' => 'ATK-'.fake()->unique()->numerify('#####'),
             'name' => $selected['name'],
             'unit' => $selected['unit'],
             'stock' => fake()->numberBetween(10, 100),

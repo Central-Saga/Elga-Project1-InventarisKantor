@@ -27,11 +27,11 @@ class AuthController extends Controller
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
-            'success'      => true,
-            'message'      => 'Login berhasil',
+            'success' => true,
+            'message' => 'Login berhasil',
             'access_token' => $token,
-            'token_type'   => 'Bearer',
-            'user'         => $user // Mengirimkan objek user termasuk kolom 'role'
+            'token_type' => 'Bearer',
+            'user' => $user, // Mengirimkan objek user termasuk kolom 'role'
         ]);
     }
 
@@ -41,7 +41,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Logout berhasil'
+            'message' => 'Logout berhasil',
         ]);
     }
 

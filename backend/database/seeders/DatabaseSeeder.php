@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             $demoPassword = env('DEMO_PASSWORD');
             if (empty($demoPassword)) {
                 $this->command?->warn('Melewati seeder akun demo pada production karena DEMO_PASSWORD tidak diatur.');
+
                 return;
             }
         } else {

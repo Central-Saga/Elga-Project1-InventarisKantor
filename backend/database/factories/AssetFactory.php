@@ -29,11 +29,11 @@ class AssetFactory extends Factory
         return [
             // Jika kategori belum ada, akan otomatis membuat category baru via factory
             'category_id' => Category::factory(),
-            'asset_code' => 'AST-' . fake()->unique()->numerify('#####'),
-            'code' => 'C-' . fake()->unique()->numerify('#####'),
+            'asset_code' => 'AST-'.fake()->unique()->numerify('#####'),
+            'code' => 'C-'.fake()->unique()->numerify('#####'),
             'name' => $selected['name'],
             'brand' => $selected['brand'],
-            'serial_number' => 'SN-' . strtoupper(fake()->bothify('###??###')),
+            'serial_number' => 'SN-'.strtoupper(fake()->bothify('###??###')),
             'condition' => fake()->randomElement(['good', 'needs_repair', 'broken']),
             'status' => fake()->randomElement(['available', 'borrowed', 'maintenance']),
             'stock' => fake()->numberBetween(1, 5),

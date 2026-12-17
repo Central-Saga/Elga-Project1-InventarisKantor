@@ -14,8 +14,8 @@ class CategoryController extends Controller
 
         return response()->json([
             'success' => true,
-            'data'    => $categories->items(),
-            'meta'    => [
+            'data' => $categories->items(),
+            'meta' => [
                 'current_page' => $categories->currentPage(),
                 'last_page' => $categories->lastPage(),
                 'per_page' => $categories->perPage(),

@@ -18,4 +18,3 @@ class UpdateAtkRequestStatusRequest extends FormRequest
         ];
     }
 }
-

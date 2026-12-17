@@ -98,7 +98,7 @@ class UserManagementTest extends TestCase
 
     public function test_role_cannot_be_mass_assigned_on_user_model(): void
     {
-        $this->assertNotContains('role', (new User())->getFillable());
+        $this->assertNotContains('role', (new User)->getFillable());
 
         $user = User::create([
             'name' => 'Mass Assign Attacker',
