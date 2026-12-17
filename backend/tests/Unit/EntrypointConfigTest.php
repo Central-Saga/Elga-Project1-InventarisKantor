@@ -12,5 +12,6 @@ class EntrypointConfigTest extends TestCase
         $this->assertIsString($script);
         $this->assertStringContainsString('php artisan migrate --force --isolated', $script);
         $this->assertStringContainsString('RUN_MIGRATIONS', $script);
+        $this->assertStringContainsString('php artisan storage:link', $script);
     }
 }

@@ -6,6 +6,7 @@ rm -f bootstrap/cache/*.php
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
+php artisan storage:link --force || true
 
 # Generate APP_KEY jika belum ada di environment
 if [ -z "${APP_KEY:-}" ]; then
