@@ -19,9 +19,18 @@ class UserController extends Controller
     {
         Gate::authorize('viewAny', User::class);
 
+        $perPage = min(max((int) $request->query('per_page', 15), 1), 100);
+        $users = User::query()->latest()->paginate($perPage);
+
         return response()->json([
             'success' => true,
-            'data' => UserResource::collection(User::query()->latest()->get()),
+            'data' => UserResource::collection($users->items()),
+            'meta' => [
+                'current_page' => $users->currentPage(),
+                'last_page' => $users->lastPage(),
+                'per_page' => $users->perPage(),
+                'total' => $users->total(),
+            ],
         ]);
     }
 
