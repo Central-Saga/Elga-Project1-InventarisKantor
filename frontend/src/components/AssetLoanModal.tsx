@@ -87,10 +87,11 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label htmlFor="loan-expected-return-date" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                   Perkiraan Tanggal Kembali
                 </label>
                 <input
+                  id="loan-expected-return-date"
                   type="date"
                   required
                   value={formData.expected_return_date}
@@ -102,10 +103,11 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label htmlFor="loan-borrower-name" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                   Nama Peminjam
                 </label>
                 <input
+                  id="loan-borrower-name"
                   type="text"
                   required
                   placeholder="Masukkan nama peminjam"
@@ -118,10 +120,11 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label htmlFor="loan-asset-id" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                   Pilih Aset (Tersedia)
                 </label>
                 <select
+                  id="loan-asset-id"
                   required
                   value={formData.asset_id}
                   onChange={(e) =>
@@ -144,10 +147,11 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label htmlFor="loan-date" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                   Tanggal Pinjam
                 </label>
                 <input
+                  id="loan-date"
                   type="date"
                   required
                   value={formData.loan_date}
@@ -159,10 +163,11 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                <label htmlFor="loan-notes" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                   Keterangan / Keperluan
                 </label>
                 <textarea
+                  id="loan-notes"
                   rows={2}
                   placeholder="Contoh: Dipakai untuk kerja lapangan di unit B"
                   value={formData.notes}
