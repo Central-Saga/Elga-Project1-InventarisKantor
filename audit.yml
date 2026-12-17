@@ -1,0 +1,19 @@
+project:
+  name: Inventaris Kantor & ATK
+  repo: Central-Saga/Elga-Project1-InventarisKantor
+  stack:
+    backend: backend
+    frontend: frontend
+docs:
+  prd: docs/PRD.md
+  audit: docs/AUDIT.md
+  api: docs/API_DOCUMENTATION.md
+health:
+  endpoint: /api/v1/health
+roles:
+  - name: admin
+    email: admin@example.com
+  - name: employee
+    email: budi@example.com
+env:
+  seed_password_var: SEED_PASSWORD
