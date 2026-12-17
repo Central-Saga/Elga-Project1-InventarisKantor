@@ -34,7 +34,7 @@ class QueueAndSchedulerTest extends TestCase
     {
         Queue::fake();
 
-        $job = new PruneExpiredTokensJob();
+        $job = new PruneExpiredTokensJob;
         $this->assertInstanceOf(ShouldBeUnique::class, $job);
         $this->assertSame('prune-expired-tokens', $job->uniqueId());
 

@@ -2,10 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\Asset;
 use App\Models\AssetLoan;
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -15,14 +15,15 @@ class AssetLoanTest extends TestCase
     use RefreshDatabase;
 
     protected User $user;
+
     protected Category $category;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->user = User::forceCreate([
-            'name'     => 'Test User',
-            'email'    => 'test@example.com',
+            'name' => 'Test User',
+            'email' => 'test@example.com',
             'password' => bcrypt('password'),
         ]);
 
@@ -55,17 +56,17 @@ class AssetLoanTest extends TestCase
 
         $asset = Asset::create([
             'category_id' => $this->category->id,
-            'name'        => 'Laptop ThinkPad',
-            'asset_code'  => 'AST-001',
-            'status'      => 'available',
+            'name' => 'Laptop ThinkPad',
+            'asset_code' => 'AST-001',
+            'status' => 'available',
         ]);
 
         $payload = [
-            'asset_id'             => $asset->id,
-            'borrower_name'        => 'Budi Santoso',
-            'loan_date'            => now()->format('Y-m-d'),
+            'asset_id' => $asset->id,
+            'borrower_name' => 'Budi Santoso',
+            'loan_date' => now()->format('Y-m-d'),
             'expected_return_date' => now()->addDays(3)->format('Y-m-d'),
-            'notes'                => 'Peminjaman laptop untuk rapat'
+            'notes' => 'Peminjaman laptop untuk rapat',
         ];
 
         $response = $this->postJson('/api/v1/loans', $payload);
@@ -85,18 +86,18 @@ class AssetLoanTest extends TestCase
 
         $asset = Asset::create([
             'category_id' => $this->category->id,
-            'name'        => 'Laptop Dell',
-            'asset_code'  => 'AST-002',
-            'status'      => 'borrowed',
+            'name' => 'Laptop Dell',
+            'asset_code' => 'AST-002',
+            'status' => 'borrowed',
         ]);
 
         $loan = AssetLoan::create([
-            'asset_id'             => $asset->id,
-            'user_id'              => $this->user->id,
-            'borrower_name'        => 'Budi Santoso',
-            'loan_date'            => now()->format('Y-m-d'),
+            'asset_id' => $asset->id,
+            'user_id' => $this->user->id,
+            'borrower_name' => 'Budi Santoso',
+            'loan_date' => now()->format('Y-m-d'),
             'expected_return_date' => now()->addDays(3)->format('Y-m-d'),
-            'status'               => 'borrowed',
+            'status' => 'borrowed',
         ]);
 
         Sanctum::actingAs($this->user);

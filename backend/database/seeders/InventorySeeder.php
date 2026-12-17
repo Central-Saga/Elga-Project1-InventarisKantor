@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Category;
 use App\Models\Asset;
 use App\Models\Atk;
+use App\Models\Category;
 use Illuminate\Database\Seeder;
 
 class InventorySeeder extends Seeder
@@ -14,17 +14,17 @@ class InventorySeeder extends Seeder
         // 1. Kategori Contoh
         $catElectronics = Category::updateOrCreate(['name' => 'Elektronik & Gadget'], [
             'type' => 'asset',
-            'description' => 'Perangkat keras elektronik kantor'
+            'description' => 'Perangkat keras elektronik kantor',
         ]);
 
         $catFurniture = Category::updateOrCreate(['name' => 'Mebel & Perabot'], [
             'type' => 'asset',
-            'description' => 'Fasilitas meja, kursi, dan lemari kantor'
+            'description' => 'Fasilitas meja, kursi, dan lemari kantor',
         ]);
-    
+
         $catPaper = Category::updateOrCreate(['name' => 'Kertas & Pembungkusan'], [
             'type' => 'stationery',
-            'description' => 'Kebutuhan cetak mencetak'
+            'description' => 'Kebutuhan cetak mencetak',
         ]);
 
         // 2. Data Contoh Aset

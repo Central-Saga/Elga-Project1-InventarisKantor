@@ -45,7 +45,7 @@ class AtkRequestServiceTest extends TestCase
         ])->andReturn($createdRequest);
 
         $activityLog = Mockery::mock(ActivityLogService::class);
-        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog());
+        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog);
 
         $result = (new AtkRequestService($atks, $requests, $activityLog))->create([
             'atk_id' => 4,
@@ -105,7 +105,7 @@ class AtkRequestServiceTest extends TestCase
             });
 
         $activityLog = Mockery::mock(ActivityLogService::class);
-        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog());
+        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog);
 
         $result = (new AtkRequestService($atks, $requests, $activityLog))->updateStatus(8, 'rejected');
 

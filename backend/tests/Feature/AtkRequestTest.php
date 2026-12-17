@@ -2,9 +2,9 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use App\Models\Atk;
 use App\Models\AtkRequest;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -19,8 +19,8 @@ class AtkRequestTest extends TestCase
     {
         parent::setUp();
         $this->user = User::forceCreate([
-            'name'     => 'Test User',
-            'email'    => 'test@example.com',
+            'name' => 'Test User',
+            'email' => 'test@example.com',
             'password' => bcrypt('password'),
         ]);
     }
@@ -40,16 +40,16 @@ class AtkRequestTest extends TestCase
 
         $atk = Atk::create([
             'item_code' => 'ATK-001',
-            'name'      => 'Kertas A4',
-            'unit'      => 'Rim',
-            'stock'     => 50,
+            'name' => 'Kertas A4',
+            'unit' => 'Rim',
+            'stock' => 50,
         ]);
 
         $payload = [
             'borrower_name' => 'Budi Santoso',
-            'atk_id'        => $atk->id,
-            'quantity'      => 5,
-            'notes'         => 'Kebutuhan cetak laporan',
+            'atk_id' => $atk->id,
+            'quantity' => 5,
+            'notes' => 'Kebutuhan cetak laporan',
         ];
 
         $response = $this->postJson('/api/v1/atk-requests', $payload);
@@ -69,16 +69,16 @@ class AtkRequestTest extends TestCase
 
         $atk = Atk::create([
             'item_code' => 'ATK-002',
-            'name'      => 'Pulpen Gel',
-            'unit'      => 'Pcs',
-            'stock'     => 20,
+            'name' => 'Pulpen Gel',
+            'unit' => 'Pcs',
+            'stock' => 20,
         ]);
 
         $atkRequest = AtkRequest::create([
             'borrower_name' => 'Siti Aminah',
-            'atk_id'        => $atk->id,
-            'quantity'      => 2,
-            'status'        => 'pending',
+            'atk_id' => $atk->id,
+            'quantity' => 2,
+            'status' => 'pending',
         ]);
 
         $payload = ['status' => 'approved'];

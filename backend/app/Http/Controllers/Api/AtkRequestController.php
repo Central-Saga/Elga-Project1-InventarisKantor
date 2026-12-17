@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAtkRequestRequest;
 use App\Http\Requests\UpdateAtkRequestStatusRequest;
 use App\Services\AtkRequestService;
-use Illuminate\Http\Request;
 
 class AtkRequestController extends Controller
 {

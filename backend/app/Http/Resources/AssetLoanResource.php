@@ -18,10 +18,10 @@ class AssetLoanResource extends JsonResource
             'return_condition' => $this->return_condition,
             'status' => $this->status, // Status badge peminjaman
             'notes' => $this->notes,
-            
+
             // Menyertakan relasi Asset (yang di dalamnya juga bisa memuat kategori)
             'asset' => new AssetResource($this->whenLoaded('asset')),
-            
+
             // Menyertakan relasi User jika ada
             'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,

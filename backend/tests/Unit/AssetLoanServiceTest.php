@@ -46,7 +46,7 @@ class AssetLoanServiceTest extends TestCase
         ])->andReturn($createdLoan);
 
         $activityLog = Mockery::mock(ActivityLogService::class);
-        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog());
+        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog);
 
         $result = (new AssetLoanService($assets, $loans, $activityLog))->create([
             'asset_id' => 3,
@@ -82,7 +82,7 @@ class AssetLoanServiceTest extends TestCase
         $loans->shouldReceive('freshWithRelations')->once()->with($loan)->andReturn($loan);
 
         $activityLog = Mockery::mock(ActivityLogService::class);
-        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog());
+        $activityLog->shouldReceive('record')->once()->andReturn(new ActivityLog);
 
         $result = (new AssetLoanService($assets, $loans, $activityLog))->updateStatus(9, 'rejected');
 
