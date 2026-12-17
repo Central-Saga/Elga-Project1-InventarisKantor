@@ -94,12 +94,15 @@ return [
         'failover' => [
             'driver' => 'failover',
             'stores' => [
+                'redis',
                 'database',
                 'array',
             ],
         ],
 
     ],
+
+    'ttl' => (int) env('CACHE_DEFAULT_TTL', 300),
 
     /*
     |--------------------------------------------------------------------------
