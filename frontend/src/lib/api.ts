@@ -2,6 +2,38 @@ const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api'
 ).replace(/\/+$/, '');
 
+export class ApiError extends Error {
+  readonly status: number;
+  readonly fieldErrors: Record<string, string>;
+
+  constructor(message: string, status: number, fieldErrors: Record<string, string> = {}) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+export function extractFieldErrors(payload: unknown): Record<string, string> {
+  if (!payload || typeof payload !== 'object') return {};
+
+  const body = payload as Record<string, unknown>;
+  if (!body.errors || typeof body.errors !== 'object') return {};
+
+  const fieldErrors: Record<string, string> = {};
+  for (const [field, value] of Object.entries(body.errors as Record<string, unknown>)) {
+    const first = Array.isArray(value) ? value[0] : value;
+    if (typeof first === 'string' && first.trim()) {
+      fieldErrors[field] = first;
+    }
+  }
+  return fieldErrors;
+}
+
+export function getFieldErrors(error: unknown): Record<string, string> {
+  return error instanceof ApiError ? error.fieldErrors : {};
+}
+
 export function getApiErrorMessage(payload: unknown, fallback: string): string {
   if (!payload || typeof payload !== 'object') return fallback;
 
@@ -82,7 +114,11 @@ export async function fetchAPI<T>(
     : {};
 
   if (!response.ok) {
-    throw new Error(getApiErrorMessage(json, `Request gagal (${response.status}).`));
+    throw new ApiError(
+      getApiErrorMessage(json, `Request gagal (${response.status}).`),
+      response.status,
+      extractFieldErrors(json),
+    );
   }
 
   return (payload.data !== undefined ? payload.data : json) as T;
