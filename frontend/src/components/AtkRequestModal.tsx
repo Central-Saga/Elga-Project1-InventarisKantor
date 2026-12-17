@@ -77,10 +77,11 @@
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  <label htmlFor="atk-requester-name" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                     Nama Pemohon
                   </label>
                   <input
+                    id="atk-requester-name"
                     type="text"
                     required
                     placeholder="Masukkan nama kamu"
@@ -93,10 +94,11 @@
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  <label htmlFor="atk-item-id" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                     Pilih Barang ATK
                   </label>
                   <select
+                    id="atk-item-id"
                     required
                     value={formData.atk_id}
                     onChange={(e) =>
@@ -114,10 +116,11 @@
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  <label htmlFor="atk-quantity" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                     Jumlah / Qty
                   </label>
                   <input
+                    id="atk-quantity"
                     type="number"
                     required
                     min="1"
@@ -133,10 +136,11 @@
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-gray-700 uppercase mb-1">
+                  <label htmlFor="atk-notes" className="block text-xs font-semibold text-gray-700 uppercase mb-1">
                     Catatan / Keperluan
                   </label>
                   <textarea
+                    id="atk-notes"
                     rows={2}
                     placeholder="Contoh: Untuk kebutuhan meeting bulanan"
                     value={formData.notes}
