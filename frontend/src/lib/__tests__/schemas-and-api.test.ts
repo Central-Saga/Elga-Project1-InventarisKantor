@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { assetLoanSchema, formatDate, getErrorMessage, validateUploadFile } from '../schemas';
-import { fetchAPI, getApiErrorMessage } from '../api';
+import { ApiError, fetchAPI, getApiErrorMessage, getFieldErrors } from '../api';
 
 describe('schemas helpers', () => {
   it('validates a valid asset loan payload', () => {
@@ -88,6 +88,13 @@ describe('api helpers', () => {
       )
     );
 
-    await expect(fetchAPI('/v1/atk-requests', { method: 'POST' })).rejects.toThrow('qty: Minimal 1');
+    try {
+      await fetchAPI('/v1/atk-requests', { method: 'POST' });
+      expect.unreachable('Expected ApiError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ApiError);
+      expect((err as Error).message).toContain('qty: Minimal 1');
+      expect(getFieldErrors(err)).toEqual({ qty: 'Minimal 1' });
+    }
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { fetchAPI } from '@/lib/api';
+import { fetchAPI, getFieldErrors } from '@/lib/api';
 import { assetLoanSchema, getErrorMessage, type AssetSummary } from '@/lib/schemas';
 
 interface Props {
@@ -12,6 +12,7 @@ interface Props {
 export default function AssetLoanModal({ assets, onSuccess }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formData, setFormData] = useState({
     asset_id: '',
     borrower_name: '',
@@ -44,6 +45,7 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
     }
 
     setIsSubmitting(true);
+    setFieldErrors({});
     try {
       await fetchAPI('loans', {
         method: 'POST',
@@ -63,6 +65,7 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
       });
       onSuccess();
     } catch (err: unknown) {
+      setFieldErrors(getFieldErrors(err));
       alert(`Gagal meminjam: ${getErrorMessage(err)}`);
     } finally {
       setIsSubmitting(false);
@@ -100,6 +103,9 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
                   }
                   className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
+                {fieldErrors.expected_return_date && (
+                  <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.expected_return_date}</p>
+                )}
               </div>
 
               <div>
@@ -117,6 +123,9 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
                   }
                   className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
+                {fieldErrors.expected_return_date && (
+                  <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.expected_return_date}</p>
+                )}
               </div>
 
               <div>
@@ -160,6 +169,9 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
                   }
                   className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
+                {fieldErrors.expected_return_date && (
+                  <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.expected_return_date}</p>
+                )}
               </div>
 
               <div>
@@ -176,6 +188,9 @@ export default function AssetLoanModal({ assets, onSuccess }: Props) {
                   }
                   className="w-full px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"
                 />
+                {fieldErrors.expected_return_date && (
+                  <p role="alert" className="mt-1 text-xs text-red-600">{fieldErrors.expected_return_date}</p>
+                )}
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t">
